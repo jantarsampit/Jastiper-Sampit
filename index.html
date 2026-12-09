@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1559a5">
+<title>JASTIPER SAMPIT ADMIN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;font-family:Arial,sans-serif;color:#172554}
+header{background:#1559a5;color:white;padding:24px 18px;border-radius:0 0 22px 22px}
+header h2{margin:0 0 6px}
+main{padding:16px;max-width:600px;margin:auto}
+.card{background:white;padding:18px;border-radius:15px;margin-bottom:15px;box-shadow:0 2px 8px #0000000c}
+h3{margin-top:0}
+label{display:block;margin:12px 0 6px;font-size:14px}
+input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}
+button{border:0;padding:14px;border-radius:9px;background:#1559a5;color:white;font-weight:bold;width:100%;margin-top:15px;font-size:15px}
+.result{background:#e8f2ff;padding:18px;border-radius:12px;text-align:center}
+.result strong{font-size:28px;color:#087443}
+nav{display:flex;justify-content:space-around;background:white;padding:16px;position:sticky;bottom:0}
+nav span{font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<h2>🏍️ JASTIPER SAMPIT</h2>
+ADMIN MANAGEMENT SYSTEM
+</header>
+<main>
+<div class="card">
+<h3>📊 Dashboard Admin</h3>
+<p>Selamat datang di aplikasi JASTIPER SAMPIT.</p>
+<p>Tarif: Rp1.500/KM</p>
+<p>Minimum: Rp5.000</p>
+</div>
+<div class="card">
+<h3>🧮 Kalkulator Ongkir</h3>
+<label>Nama pelanggan</label>
+<input id="nama" placeholder="Nama pelanggan">
+<label>Lokasi awal</label>
+<input id="lokasi" placeholder="Lokasi driver/tempat belanja">
+<label>Jarak pergi (KM)</label>
+<input id="pergi" type="number" min="0" step="0.1" value="3">
+<label>Jarak pulang (KM)</label>
+<input id="pulang" type="number" min="0" step="0.1" value="3">
+<label>Biaya tambahan (Rp)</label>
+<input id="tambahan" type="number" min="0" value="0">
+<button onclick="hitung()">HITUNG ONGKIR</button>
+<div class="result" style="margin-top:15px">
+<p>Total ongkir</p>
+<strong id="hasil">Rp9.000</strong>
+<p id="detail">Total jarak 6 KM</p>
+</div>
+<button onclick="kirimWA()">KIRIM TAGIHAN WHATSAPP</button>
+<button onclick="simpan()">SIMPAN PESANAN</button>
+</div>
+<div class="card">
+<h3>📋 Riwayat Pesanan</h3>
+<div id="riwayat">Belum ada pesanan.</div>
+</div>
+</main>
+<nav>
+<span>🏠<br>Beranda</span>
+<span>🧮<br>Ongkir</span>
+<span>📋<br>Pesanan</span>
+<span>💰<br>Pendapatan</span>
+</nav>
+<script>
+let total=9000;
+let jarak=6;
+function hitung(){
+let a=Math.max(0,Number(document.getElementById('pergi').value)||0);
+let b=Math.max(0,Number(document.getElementById('pulang').value)||0);
+let c=Math.max(0,Number(document.getElementById('tambahan').value)||0);
+jarak=a+b;
+total=Math.ceil((Math.max(5000,jarak*1500)+c)/1000)*1000;
+document.getElementById('hasil').innerText='Rp'+total.toLocaleString('id-ID');
+document.getElementById('detail').innerText='Total jarak '+jarak+' KM';
+}
+function kirimWA(){
+let nama=document.getElementById('nama').value||'Kak';
+let pesan='Halo '+nama+', ongkir JASTIPER SAMPIT sebesar Rp'+total.toLocaleString('id-ID')+'. Total perjalanan '+jarak+' KM. Terima kasih.';
+window.open('https://wa.me/?text='+encodeURIComponent(pesan),'_blank');
+}
+function simpan(){
+let nama=document.getElementById('nama').value||'Pelanggan';
+let item={nama,total,jarak};
+let data=JSON.parse(localStorage.getItem('jastiper')||'[]');
+data.push(item);
+localStorage.setItem('jastiper',JSON.stringify(data));
+tampil();
+alert('Pesanan berhasil disimpan di perangkat ini.');
+}
+function tampil(){
+let data=JSON.parse(localStorage.getItem('jastiper')||'[]');
+document.getElementById('riwayat').innerHTML=data.length?data.map(x=>'<p>'+x.nama+' — Rp'+x.total.toLocaleString('id-ID')+' ('+x.jarak+' KM)</p>').join(''):'Belum ada pesanan.';
+}
+tampil();
+hitung();
+</script>
+</body>
+</html>
